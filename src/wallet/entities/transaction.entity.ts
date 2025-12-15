@@ -1,8 +1,8 @@
-import { Currency } from '../enums';
+import { TransactionType } from '../enums';
 
 export class Transaction {
   id: string;
-  type: Currency;
+  type: TransactionType;
   amount: number;
   timestamp: Date;
   refrence?: string;
