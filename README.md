@@ -1,98 +1,167 @@
-<p align="center">
-  <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="120" alt="Nest Logo" /></a>
-</p>
+# Wallet Service (NestJS)
 
-[circleci-image]: https://img.shields.io/circleci/build/github/nestjs/nest/master?token=abc123def456
-[circleci-url]: https://circleci.com/gh/nestjs/nest
+A simple wallet service built with **NestJS** and **TypeScript**, implementing basic wallet operations such as wallet creation, funding, transfers, and transaction history tracking.
 
-  <p align="center">A progressive <a href="http://nodejs.org" target="_blank">Node.js</a> framework for building efficient and scalable server-side applications.</p>
-    <p align="center">
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/v/@nestjs/core.svg" alt="NPM Version" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/l/@nestjs/core.svg" alt="Package License" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/dm/@nestjs/common.svg" alt="NPM Downloads" /></a>
-<a href="https://circleci.com/gh/nestjs/nest" target="_blank"><img src="https://img.shields.io/circleci/build/github/nestjs/nest/master" alt="CircleCI" /></a>
-<a href="https://discord.gg/G7Qnnhy" target="_blank"><img src="https://img.shields.io/badge/discord-online-brightgreen.svg" alt="Discord"/></a>
-<a href="https://opencollective.com/nest#backer" target="_blank"><img src="https://opencollective.com/nest/backers/badge.svg" alt="Backers on Open Collective" /></a>
-<a href="https://opencollective.com/nest#sponsor" target="_blank"><img src="https://opencollective.com/nest/sponsors/badge.svg" alt="Sponsors on Open Collective" /></a>
-  <a href="https://paypal.me/kamilmysliwiec" target="_blank"><img src="https://img.shields.io/badge/Donate-PayPal-ff3f59.svg" alt="Donate us"/></a>
-    <a href="https://opencollective.com/nest#sponsor"  target="_blank"><img src="https://img.shields.io/badge/Support%20us-Open%20Collective-41B883.svg" alt="Support us"></a>
-  <a href="https://twitter.com/nestframework" target="_blank"><img src="https://img.shields.io/twitter/follow/nestframework.svg?style=social&label=Follow" alt="Follow us on Twitter"></a>
-</p>
-  <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
-  [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
+This project was built as part of a backend take-home assessment, with a focus on **clarity, correctness, and clean structure**, rather than overengineering.
 
-## Description
+---
 
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
+## Features
 
-## Project setup
+- Create a wallet
+- Fund a wallet
+- Transfer funds between wallets
+- Fetch wallet details and transaction history
+- Idempotent fund and transfer operations
+- In-memory data storage
 
-```bash
-$ npm install
+---
+
+## Assumptions
+
+The following assumptions were made to keep the implementation simple and focused on the core requirements:
+
+1. **Single Currency Support**
+    - The application only processes **Nigerian Naira (NGN)**.
+    - Multi-currency support, exchange rates, and currency conversion are out of scope.
+
+2. **No Authentication or Authorization**
+    - There is **no user authentication or authorization**.
+    - Wallets are accessed directly by wallet ID.
+    - In a real-world system, wallet access would be restricted to authenticated and authorized users.
+
+3. **In-Memory Storage**
+    - Wallets, transactions, and idempotency keys are stored **in memory**.
+    - All data will be lost when the application restarts.
+    - This is intentional and acceptable for the scope of this assessment.
+
+4. **DTO Validation**
+    - Request payload validation (e.g., positive amounts) is handled using `class-validator` at the DTO level.
+    - Unit tests focus on **service-level business logic**, not validation behavior.
+
+---
+
+## Idempotency Design
+
+- Fund and transfer operations support **idempotency** via an `idempotencyKey`.
+- If the same idempotency key is reused:
+    - The operation is processed only once
+    - Subsequent requests return the **same response**
+- This prevents duplicate balance mutations caused by retries or network issues.
+
+> In a production environment, idempotency keys would be stored in **Redis** using atomic operations and TTLs.
+
+---
+
+## Project Structure
+
+```
+src/
+├── wallet/
+│   ├── dto/
+│   ├── entities/
+│   ├── enums/
+│   ├── wallet.service.ts
+│   ├── wallet.controller.ts
+│   └── wallet.module.ts
+├── app.module.ts
+└── main.ts
 ```
 
-## Compile and run the project
+---
+
+## Setup Instructions
+
+### Prerequisites
+
+- Node.js (v18 or later recommended)
+- npm or yarn
+
+---
+
+### Installation
 
 ```bash
-# development
-$ npm run start
-
-# watch mode
-$ npm run start:dev
-
-# production mode
-$ npm run start:prod
+git clone git@github.com:krispamB/novacrustserver.git
+cd novacrustserver
+npm install
 ```
 
-## Run tests
+---
+
+### Running the Application
 
 ```bash
-# unit tests
-$ npm run test
-
-# e2e tests
-$ npm run test:e2e
-
-# test coverage
-$ npm run test:cov
+npm run start:dev
 ```
 
-## Deployment
+The server will start on:
 
-When you're ready to deploy your NestJS application to production, there are some key steps you can take to ensure it runs as efficiently as possible. Check out the [deployment documentation](https://docs.nestjs.com/deployment) for more information.
+```
+http://localhost:3000
+```
 
-If you are looking for a cloud-based platform to deploy your NestJS application, check out [Mau](https://mau.nestjs.com), our official platform for deploying NestJS applications on AWS. Mau makes deployment straightforward and fast, requiring just a few simple steps:
+---
+
+### Running Unit Tests
 
 ```bash
-$ npm install -g @nestjs/mau
-$ mau deploy
+npm run test
 ```
 
-With Mau, you can deploy your application in just a few clicks, allowing you to focus on building features rather than managing infrastructure.
+---
 
-## Resources
+## API Overview
 
-Check out a few resources that may come in handy when working with NestJS:
+### Create Wallet
 
-- Visit the [NestJS Documentation](https://docs.nestjs.com) to learn more about the framework.
-- For questions and support, please visit our [Discord channel](https://discord.gg/G7Qnnhy).
-- To dive deeper and get more hands-on experience, check out our official video [courses](https://courses.nestjs.com/).
-- Deploy your application to AWS with the help of [NestJS Mau](https://mau.nestjs.com) in just a few clicks.
-- Visualize your application graph and interact with the NestJS application in real-time using [NestJS Devtools](https://devtools.nestjs.com).
-- Need help with your project (part-time to full-time)? Check out our official [enterprise support](https://enterprise.nestjs.com).
-- To stay in the loop and get updates, follow us on [X](https://x.com/nestframework) and [LinkedIn](https://linkedin.com/company/nestjs).
-- Looking for a job, or have a job to offer? Check out our official [Jobs board](https://jobs.nestjs.com).
+```
+POST /wallets
+```
 
-## Support
+---
 
-Nest is an MIT-licensed open source project. It can grow thanks to the sponsors and support by the amazing backers. If you'd like to join them, please [read more here](https://docs.nestjs.com/support).
+### Fund Wallet
 
-## Stay in touch
+```
+POST /wallets/:id/fund
+```
 
-- Author - [Kamil Myśliwiec](https://twitter.com/kammysliwiec)
-- Website - [https://nestjs.com](https://nestjs.com/)
-- Twitter - [@nestframework](https://twitter.com/nestframework)
+---
 
-## License
+### Transfer Funds
 
-Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).
+```
+POST /wallets/transfer
+```
+
+---
+
+### Get Wallet Details
+
+```
+GET /wallets/:id
+```
+
+---
+
+## Scaling Notes (Production Considerations)
+
+In a real-world production system:
+
+- Wallet data would be stored in a persistent database (e.g. PostgreSQL)
+- Transfers would be wrapped in **database transactions**
+- Idempotency keys would be stored in **Redis** with TTL
+- Authentication and authorization would be enforced
+- Concurrency control would be handled at the database level
+
+---
+
+## Final Notes
+
+This implementation intentionally avoids unnecessary complexity and focuses on:
+
+- Clean service design
+- Clear business rules
+- Correct balance and transaction handling
+- Readable and testable code
