@@ -1,4 +1,10 @@
-import { IsNumber, IsPositive, IsUUID } from 'class-validator';
+import {
+  IsNotEmpty,
+  IsNumber,
+  IsPositive,
+  IsString,
+  IsUUID,
+} from 'class-validator';
 
 export class TransferFundsDto {
   @IsUUID()
@@ -10,4 +16,13 @@ export class TransferFundsDto {
   @IsNumber()
   @IsPositive()
   amount: number;
+
+  @IsNotEmpty()
+  @IsString()
+  idempotencyKey: string;
+}
+
+export interface TransferFundsResponse {
+  fromWalletBalance: number;
+  toWalletBalance: number;
 }

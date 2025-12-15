@@ -45,6 +45,10 @@ export class WalletController {
 
   @Post('transfer')
   transferFunds(@Body() dto: TransferFundsDto) {
-    return this.walletService.transferFunds(dto);
+    return {
+      status: HttpStatus.OK,
+      message: `Wallet transfer successful.`,
+      data: this.walletService.transferFunds(dto),
+    };
   }
 }

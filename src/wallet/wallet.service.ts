@@ -7,11 +7,12 @@ import {
 import { Transaction, Wallet } from './entities';
 import { randomUUID } from 'crypto';
 import { Currency, TransactionType } from './enums';
-import { FundWalletDto, TransferFundsDto } from './dto';
+import { FundWalletDto, TransferFundsDto, TransferFundsResponse } from './dto';
 
 @Injectable()
 export class WalletService {
   private wallets = new Map<string, Wallet>();
+  private idempotencyStore = new Map<string, any>();
 
   createWallet(): Wallet {
     const wallet: Wallet = {
@@ -34,6 +35,9 @@ export class WalletService {
   }
 
   fundWallet(id: string, dto: FundWalletDto): Partial<Wallet> | undefined {
+    const key = dto.idempotencyKey;
+    if (this.idempotencyStore.has(key))
+      return this.idempotencyStore.get(key) as Partial<Wallet>;
     const wallet = this.getWalletById(id);
     if (!wallet) throw new NotFoundException('Wallet not found');
 
@@ -46,14 +50,19 @@ export class WalletService {
     };
     wallet.transactions.push(transaction);
     this.wallets.set(id, wallet);
-    return {
+    const response = {
       id: wallet.id,
       currency: wallet.currency,
       balance: wallet.balance,
     };
+    this.idempotencyStore.set(key, response);
+    return response;
   }
 
-  transferFunds(dto: TransferFundsDto) {
+  transferFunds(dto: TransferFundsDto): TransferFundsResponse {
+    const key = dto.idempotencyKey;
+    if (this.idempotencyStore.has(key))
+      return this.idempotencyStore.get(key) as TransferFundsResponse;
     const fromWallet = this.getWalletById(dto.fromWalletId);
     const toWallet = this.getWalletById(dto.toWalletId);
 
@@ -65,7 +74,7 @@ export class WalletService {
     }
 
     if (dto.amount > fromWallet.balance)
-      throw new BadRequestException('Insufficent Balance');
+      throw new BadRequestException('Insufficient Balance');
 
     // In a real system, this would be wrapped in a database transaction
     fromWallet.balance -= dto.amount;
@@ -82,13 +91,11 @@ export class WalletService {
       amount: dto.amount,
       timestamp: new Date(),
     });
-    return {
-      status: HttpStatus.OK,
-      message: `Transaction of NGN ${dto.amount} from ${dto.fromWalletId} to ${dto.toWalletId} successful`,
-      data: {
-        fromWalletBalance: fromWallet.balance,
-        toWalletBalance: toWallet.balance,
-      },
+    const response = {
+      fromWalletBalance: fromWallet.balance,
+      toWalletBalance: toWallet.balance,
     };
+    this.idempotencyStore.set(key, response);
+    return response;
   }
 }
